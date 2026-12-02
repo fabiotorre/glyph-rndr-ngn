@@ -1,0 +1,26 @@
+[package]
+name = "glyphray"
+description = "Terminal-native 3D renderer — Unicode cells as graphics primitives"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+glam.workspace = true
+glyphray-core = { path = "../glyphray-core" }
+glyphray-glyph = { path = "../glyphray-glyph" }
+glyphray-math = { path = "../glyphray-math" }
+glyphray-raster = { path = "../glyphray-raster" }
+glyphray-scene = { path = "../glyphray-scene" }
+glyphray-terminal = { path = "../glyphray-terminal" }
+thiserror.workspace = true
+clap.workspace = true
+
+[[example]]
+name = "cube"
+path = "../../examples/cube/main.rs"
+
+[[example]]
+name = "corridor"
+path = "../../examples/corridor/main.rs"

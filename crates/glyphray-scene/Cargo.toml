@@ -1,0 +1,12 @@
+[package]
+name = "glyphray-scene"
+description = "Scene, mesh, camera, and lighting for GlyphRay"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+glam.workspace = true
+glyphray-core = { path = "../glyphray-core" }
+glyphray-math = { path = "../glyphray-math" }

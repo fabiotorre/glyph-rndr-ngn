@@ -1,0 +1,32 @@
+//! Fundamental types shared across GlyphRay crates.
+//!
+//! GlyphRay treats each terminal cell as a render target, not a downsampled pixel.
+
+mod cell_sample;
+mod color;
+mod coverage;
+mod error;
+mod fragment;
+mod resolution;
+mod terminal_cell;
+
+pub use cell_sample::CellSample;
+pub use color::Rgb;
+pub use coverage::{SubCellCoverage, SubCellMask};
+pub use error::{GlyphRayError, Result};
+pub use fragment::{CellAttributes, CellFragment, LightingSample, MaterialId};
+pub use resolution::SubCellResolution;
+pub use terminal_cell::TerminalCell;
+
+/// Logical index of a terminal cell in a frame buffer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct CellIndex {
+    pub x: usize,
+    pub y: usize,
+}
+
+impl CellIndex {
+    pub fn to_linear(self, width: usize) -> usize {
+        self.y * width + self.x
+    }
+}

@@ -1,0 +1,13 @@
+[package]
+name = "glyphray-raster"
+description = "Sub-cell software rasterizer for GlyphRay"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+glam.workspace = true
+glyphray-core = { path = "../glyphray-core" }
+glyphray-math = { path = "../glyphray-math" }
+glyphray-scene = { path = "../glyphray-scene" }

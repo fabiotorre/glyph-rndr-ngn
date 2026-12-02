@@ -1,0 +1,31 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/glyphray-core",
+    "crates/glyphray-math",
+    "crates/glyphray-scene",
+    "crates/glyphray-raster",
+    "crates/glyphray-glyph",
+    "crates/glyphray-terminal",
+    "crates/glyphray",
+]
+default-members = ["crates/glyphray"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/glyphray/glyphray"
+authors = ["The GlyphRay Contributors"]
+
+[workspace.dependencies]
+glam = "0.29"
+crossterm = "0.28"
+thiserror = "2"
+tracing = "0.1"
+clap = { version = "4", features = ["derive"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

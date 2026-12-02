@@ -1,0 +1,12 @@
+/target
+**/*.rs.bk
+*.pdb
+.idea
+.vscode
+*.swp
+.DS_Store
+
+# Local-only (not published)
+.compound-engineering/
+docs/
+glyph-rndr-ngn_corridor.png

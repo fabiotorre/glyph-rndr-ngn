@@ -1,0 +1,12 @@
+[package]
+name = "glyphray-terminal"
+description = "ANSI terminal presentation for GlyphRay frames"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+crossterm.workspace = true
+glyphray-core = { path = "../glyphray-core" }
+thiserror.workspace = true
