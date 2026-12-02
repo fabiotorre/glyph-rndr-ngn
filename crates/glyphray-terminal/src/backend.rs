@@ -10,7 +10,7 @@ use crossterm::{
         LeaveAlternateScreen,
     },
 };
-use glyphray_core::{GlyphRayError, Result, Rgb, TerminalCell};
+use glyphray_core::{GlyphRndrNgnError, Result, Rgb, TerminalCell};
 
 use crate::ansi::{cell_sequence, RESET};
 use crate::frame::TerminalFrame;
@@ -26,7 +26,7 @@ pub struct TerminalSession {
 impl TerminalSession {
     pub fn enter() -> Result<Self> {
         let (width, height) =
-            terminal::size().map_err(|e| GlyphRayError::Terminal(e.to_string()))?;
+            terminal::size().map_err(|e| GlyphRndrNgnError::Terminal(e.to_string()))?;
         let mut out = io::stdout();
         queue!(
             out,
@@ -35,9 +35,9 @@ impl TerminalSession {
             DisableLineWrap,
             Clear(ClearType::All)
         )
-        .map_err(|e| GlyphRayError::Terminal(e.to_string()))?;
+        .map_err(|e| GlyphRndrNgnError::Terminal(e.to_string()))?;
         out.flush()
-            .map_err(|e| GlyphRayError::Terminal(e.to_string()))?;
+            .map_err(|e| GlyphRndrNgnError::Terminal(e.to_string()))?;
 
         let w = width as usize;
         let h = height as usize;
@@ -73,10 +73,10 @@ impl TerminalSession {
 
     pub fn poll_quit(&self) -> Result<bool> {
         if event::poll(Duration::from_millis(1))
-            .map_err(|e| GlyphRayError::Terminal(e.to_string()))?
+            .map_err(|e| GlyphRndrNgnError::Terminal(e.to_string()))?
         {
             if let Event::Key(KeyEvent { code, .. }) =
-                event::read().map_err(|e| GlyphRayError::Terminal(e.to_string()))?
+                event::read().map_err(|e| GlyphRndrNgnError::Terminal(e.to_string()))?
             {
                 return Ok(matches!(
                     code,
@@ -109,7 +109,7 @@ impl TerminalBackend {
     pub fn present_full(&mut self, frame: &TerminalFrame) -> Result<()> {
         let mut out = io::stdout();
         queue!(out, crossterm::cursor::MoveTo(0, 0))
-            .map_err(|e| GlyphRayError::Terminal(e.to_string()))?;
+            .map_err(|e| GlyphRndrNgnError::Terminal(e.to_string()))?;
 
         for y in 0..frame.height {
             for x in 0..frame.width {
@@ -118,13 +118,13 @@ impl TerminalBackend {
                     .cloned()
                     .unwrap_or_else(|| TerminalCell::blank(Rgb::BLACK));
                 let seq = cell_sequence(&cell);
-                write!(out, "{seq}").map_err(|e| GlyphRayError::Terminal(e.to_string()))?;
+                write!(out, "{seq}").map_err(|e| GlyphRndrNgnError::Terminal(e.to_string()))?;
             }
-            write!(out, "{RESET}\r\n").map_err(|e| GlyphRayError::Terminal(e.to_string()))?;
+            write!(out, "{RESET}\r\n").map_err(|e| GlyphRndrNgnError::Terminal(e.to_string()))?;
         }
 
         out.flush()
-            .map_err(|e| GlyphRayError::Terminal(e.to_string()))?;
+            .map_err(|e| GlyphRndrNgnError::Terminal(e.to_string()))?;
         Ok(())
     }
 
@@ -137,16 +137,16 @@ impl TerminalBackend {
                 if new_cell != old_cell {
                     if let Some(cell) = new_cell {
                         queue!(out, crossterm::cursor::MoveTo(x as u16, y as u16),)
-                            .map_err(|e| GlyphRayError::Terminal(e.to_string()))?;
+                            .map_err(|e| GlyphRndrNgnError::Terminal(e.to_string()))?;
                         let seq = cell_sequence(cell);
-                        write!(out, "{seq}").map_err(|e| GlyphRayError::Terminal(e.to_string()))?;
+                        write!(out, "{seq}").map_err(|e| GlyphRndrNgnError::Terminal(e.to_string()))?;
                         prev.set(x, y, cell.clone());
                     }
                 }
             }
         }
         out.flush()
-            .map_err(|e| GlyphRayError::Terminal(e.to_string()))?;
+            .map_err(|e| GlyphRndrNgnError::Terminal(e.to_string()))?;
         Ok(())
     }
 }

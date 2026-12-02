@@ -1,12 +1,12 @@
-# GlyphRay
+# glyph-rndr-ngn
 
 **A terminal-native 3D renderer written in Rust.**
 
-GlyphRay renders 3D scenes **directly into Unicode terminal cells**. There is no conventional RGB framebuffer and no ASCII post-processing step.
+glyph-rndr-ngn renders 3D scenes **directly into Unicode terminal cells**. There is no conventional RGB framebuffer and no ASCII post-processing step.
 
 Geometry becomes glyphs.
 
-Most terminal “ASCII demos” rasterize or raytrace into pixels, then downsample and pick characters. **GlyphRay does not.** The render target is the terminal cell grid; sub-cell coverage, depth, lighting, and glyph selection are part of the pipeline—not a filter at the end.
+Most terminal “ASCII demos” rasterize or raytrace into pixels, then downsample and pick characters. **glyph-rndr-ngn does not.** The render target is the terminal cell grid; sub-cell coverage, depth, lighting, and glyph selection are part of the pipeline—not a filter at the end.
 
 ```text
 3D geometry
@@ -31,7 +31,7 @@ ANSI terminal
 - **Programmable glyph pipeline** — the architecture is shaped for pluggable encoders/shaders, not one fixed charset table.
 - **CPU software rasterization** — portable, deterministic, and easy to debug; aligned with how terminal output is produced anyway.
 
-## What GlyphRay is not
+## What glyph-rndr-ngn is not
 
 - **Not** an image-to-ASCII converter.
 - **Not** a renderer that paints an RGB framebuffer first and converts later.
@@ -58,7 +58,7 @@ Early experimental development. APIs will change.
 
 The corridor scene below is the **target look** for the engine (reference mockup; run `cargo run --example corridor --release` for the live terminal renderer).
 
-![GlyphRay corridor — target visual bar](glyph-rndr-ngn_corridor.png)
+![glyph-rndr-ngn corridor — target visual bar](glyph-rndr-ngn_corridor.png)
 
 ## Quick start
 

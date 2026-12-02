@@ -15,7 +15,7 @@ mod shared;
 use shared::{render_config, EncoderArg};
 
 #[derive(Parser)]
-#[command(name = "glyphray-cube", about = "Rotating colored cube demo")]
+#[command(name = "glyph-rndr-ngn-cube", about = "Rotating colored cube demo")]
 struct Args {
     #[arg(long, value_enum, default_value_t = EncoderArg::Braille)]
     encoder: EncoderArg,

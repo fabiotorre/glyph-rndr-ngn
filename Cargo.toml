@@ -17,7 +17,7 @@ edition = "2021"
 rust-version = "1.75"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/fabiotorre/glyph-rndr-ngn"
-authors = ["The GlyphRay Contributors"]
+authors = ["The glyph-rndr-ngn Contributors"]
 
 [workspace.dependencies]
 glam = "0.29"

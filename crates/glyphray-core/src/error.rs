@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 #[derive(Debug, Error)]
-pub enum GlyphRayError {
+pub enum GlyphRndrNgnError {
     #[error("terminal error: {0}")]
     Terminal(String),
     #[error("invalid dimensions: {width}x{height}")]
@@ -10,4 +10,4 @@ pub enum GlyphRayError {
     Aborted,
 }
 
-pub type Result<T> = std::result::Result<T, GlyphRayError>;
+pub type Result<T> = std::result::Result<T, GlyphRndrNgnError>;

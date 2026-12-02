@@ -1,6 +1,6 @@
 [package]
 name = "glyphray-glyph"
-description = "Unicode glyph encoders for GlyphRay sub-cell coverage"
+description = "Unicode glyph encoders for glyph-rndr-ngn sub-cell coverage"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

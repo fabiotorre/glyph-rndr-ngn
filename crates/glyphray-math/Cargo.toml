@@ -1,6 +1,6 @@
 [package]
 name = "glyphray-math"
-description = "Projection and transform math for GlyphRay"
+description = "Projection and transform math for glyph-rndr-ngn"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -1,6 +1,6 @@
 [package]
 name = "glyphray-raster"
-description = "Sub-cell software rasterizer for GlyphRay"
+description = "Sub-cell software rasterizer for glyph-rndr-ngn"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

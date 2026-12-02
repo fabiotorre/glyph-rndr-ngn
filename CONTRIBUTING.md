@@ -1,6 +1,6 @@
-# Contributing to GlyphRay
+# Contributing to glyph-rndr-ngn
 
-Thanks for your interest. GlyphRay is experimental; we value clear design discussion as much as code.
+Thanks for your interest. glyph-rndr-ngn is experimental; we value clear design discussion as much as code.
 
 ## Build
 
@@ -33,7 +33,7 @@ Use a truecolor-capable terminal (Windows Terminal, iTerm2, Kitty, most modern L
 
 ## Architectural changes
 
-GlyphRay's core constraint is **terminal-native rendering**—no primary RGB framebuffer. If your change moves rasterization behind a pixel buffer or post-process ASCII step, open an issue first.
+glyph-rndr-ngn's core constraint is **terminal-native rendering**—no primary RGB framebuffer. If your change moves rasterization behind a pixel buffer or post-process ASCII step, open an issue first.
 
 Larger design shifts should start with an issue before a large pull request.
 

@@ -1,4 +1,4 @@
-use glyphray_core::{GlyphRayError, Result, Rgb, SubCellResolution};
+use glyphray_core::{GlyphRndrNgnError, Result, Rgb, SubCellResolution};
 use glyphray_glyph::{
     BrailleGlyphEncoder, GlyphEncoder, HalfBlockGlyphEncoder, QuadrantGlyphEncoder,
 };
@@ -108,7 +108,7 @@ impl Renderer {
 
     pub fn render(&mut self, scene: &Scene, frame: &mut TerminalFrame) -> Result<()> {
         if frame.width != self.width || frame.height != self.height {
-            return Err(GlyphRayError::InvalidDimensions {
+            return Err(GlyphRndrNgnError::InvalidDimensions {
                 width: frame.width,
                 height: frame.height,
             });

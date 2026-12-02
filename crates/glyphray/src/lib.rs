@@ -1,4 +1,4 @@
-//! GlyphRay public API — orchestrates scene → sub-cell raster → glyph → terminal.
+//! glyph-rndr-ngn public API — orchestrates scene → sub-cell raster → glyph → terminal.
 
 mod renderer;
 mod shader;

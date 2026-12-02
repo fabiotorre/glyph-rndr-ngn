@@ -1,6 +1,6 @@
-//! Fundamental types shared across GlyphRay crates.
+//! Fundamental types shared across glyph-rndr-ngn crates.
 //!
-//! GlyphRay treats each terminal cell as a render target, not a downsampled pixel.
+//! glyph-rndr-ngn treats each terminal cell as a render target, not a downsampled pixel.
 
 mod cell_sample;
 mod color;
@@ -13,7 +13,7 @@ mod terminal_cell;
 pub use cell_sample::CellSample;
 pub use color::Rgb;
 pub use coverage::{SubCellCoverage, SubCellMask};
-pub use error::{GlyphRayError, Result};
+pub use error::{GlyphRndrNgnError, Result};
 pub use fragment::{CellAttributes, CellFragment, LightingSample, MaterialId};
 pub use resolution::SubCellResolution;
 pub use terminal_cell::TerminalCell;

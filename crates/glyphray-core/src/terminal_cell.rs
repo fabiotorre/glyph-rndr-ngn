@@ -1,6 +1,6 @@
 use crate::{CellAttributes, Rgb};
 
-/// One terminal character cell — the native framebuffer element of GlyphRay.
+/// One terminal character cell — the native framebuffer element of glyph-rndr-ngn.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TerminalCell {
     pub glyph: char,

@@ -15,7 +15,7 @@ mod shared;
 use shared::{render_config, EncoderArg};
 
 #[derive(Parser)]
-#[command(name = "glyphray-corridor", about = "Static corridor showcase")]
+#[command(name = "glyph-rndr-ngn-corridor", about = "Static corridor showcase")]
 struct Args {
     #[arg(long, value_enum, default_value_t = EncoderArg::Braille)]
     encoder: EncoderArg,

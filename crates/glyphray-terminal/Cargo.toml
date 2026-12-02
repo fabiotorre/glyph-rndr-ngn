@@ -1,6 +1,6 @@
 [package]
 name = "glyphray-terminal"
-description = "ANSI terminal presentation for GlyphRay frames"
+description = "ANSI terminal presentation for glyph-rndr-ngn frames"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

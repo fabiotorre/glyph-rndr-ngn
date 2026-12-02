@@ -1,6 +1,6 @@
 [package]
 name = "glyphray-core"
-description = "Core types for terminal-native 3D rendering in GlyphRay"
+description = "Core types for terminal-native 3D rendering in glyph-rndr-ngn"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

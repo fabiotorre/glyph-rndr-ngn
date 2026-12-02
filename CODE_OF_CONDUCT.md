@@ -2,7 +2,7 @@
 
 ## Our pledge
 
-We pledge to make participation in GlyphRay a harassment-free experience for everyone.
+We pledge to make participation in glyph-rndr-ngn a harassment-free experience for everyone.
 
 ## Our standards
 

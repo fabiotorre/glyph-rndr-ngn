@@ -1,6 +1,6 @@
 [package]
 name = "glyphray-scene"
-description = "Scene, mesh, camera, and lighting for GlyphRay"
+description = "Scene, mesh, camera, and lighting for glyph-rndr-ngn"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
