@@ -103,6 +103,10 @@ Controls: **Q** or **Esc** to quit.
 
 Memory safety without sacrificing control, strong types for pipeline stages, excellent tooling (`cargo test`, clippy), and good cross-platform behavior for a systems-style renderer.
 
+## Wiki
+
+Project documentation lives on the GitHub Wiki: https://github.com/fabiotorre/glyph-rndr-ngn/wiki
+
 ## Contributing
 
 Issues and pull requests are welcome. Keep the terminal-native constraint: no primary RGB framebuffer on the render path.
