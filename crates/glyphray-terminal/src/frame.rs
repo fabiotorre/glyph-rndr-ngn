@@ -18,6 +18,10 @@ impl TerminalFrame {
         }
     }
 
+    pub fn same_size(&self, other: &Self) -> bool {
+        (self.width, self.height) == (other.width, other.height)
+    }
+
     pub fn cells(&self) -> &[TerminalCell] {
         &self.cells
     }
@@ -47,6 +51,30 @@ impl TerminalFrame {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn access_outside_is_ignored() {
+        let mut frame = TerminalFrame::new(3, 2, Rgb::BLACK);
+        let marked = TerminalCell::blank(Rgb::new(9, 9, 9));
+        for (x, y) in [(3, 0), (0, 2), (3, 2)] {
+            frame.set(x, y, marked.clone());
+            assert!(frame.get(x, y).is_none());
+        }
+        assert!(!frame.cells().contains(&marked));
+
+        frame.set(2, 1, marked.clone());
+        assert_eq!(frame.get(2, 1), Some(&marked));
+        assert_eq!(frame.cells()[5], marked);
+    }
+
+    #[test]
+    fn same_size_compares_both_dimensions() {
+        let frame = |width, height| TerminalFrame::new(width, height, Rgb::BLACK);
+        assert!(frame(4, 3).same_size(&frame(4, 3)));
+        for other in [frame(4, 2), frame(2, 3), frame(3, 4)] {
+            assert!(!frame(4, 3).same_size(&other));
+        }
+    }
 
     #[test]
     fn linear_indexing() {

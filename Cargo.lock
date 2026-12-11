@@ -157,6 +157,7 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "glam",
+ "glyphray-asset",
  "glyphray-core",
  "glyphray-glyph",
  "glyphray-math",
@@ -164,6 +165,16 @@ dependencies = [
  "glyphray-scene",
  "glyphray-terminal",
  "thiserror",
+]
+
+[[package]]
+name = "glyphray-asset"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "glyphray-core",
+ "glyphray-math",
+ "glyphray-scene",
 ]
 
 [[package]]

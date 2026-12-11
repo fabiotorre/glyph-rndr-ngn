@@ -46,3 +46,21 @@ impl Default for SubCellResolution {
         Self::BRAILLE
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn linear_index_is_row_major() {
+        let resolution = SubCellResolution::new(2, 4);
+        let mut expected = 0;
+        for y in 0..4 {
+            for x in 0..2 {
+                assert_eq!(resolution.linear_index(x, y), expected);
+                expected += 1;
+            }
+        }
+        assert_eq!(usize::from(expected), resolution.subcell_count());
+    }
+}

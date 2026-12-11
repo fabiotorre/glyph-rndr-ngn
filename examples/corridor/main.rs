@@ -12,14 +12,14 @@ use glyphray_core::Rgb;
 #[path = "../shared.rs"]
 mod shared;
 
-use shared::{render_config, EncoderArg};
+use shared::{fit_to_terminal, parse_cell_aspect, render_config, EncoderArg};
 
 #[derive(Parser)]
 #[command(name = "glyph-rndr-ngn-corridor", about = "Static corridor showcase")]
 struct Args {
     #[arg(long, value_enum, default_value_t = EncoderArg::Braille)]
     encoder: EncoderArg,
-    #[arg(long, default_value_t = 0.5)]
+    #[arg(long, default_value_t = 0.5, value_parser = parse_cell_aspect)]
     cell_aspect: f32,
 }
 
@@ -40,6 +40,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if session.poll_quit()? {
             break;
         }
+        fit_to_terminal(&session, &mut renderer, &mut frame);
 
         let t = start.elapsed().as_secs_f32();
         scene.camera.position.x = (t * 0.2).sin() * 0.15;

@@ -45,13 +45,17 @@ Early experimental development. APIs will change.
 |------|--------|
 | Workspace + crate layout | Implemented |
 | Perspective camera + cell aspect | Implemented |
+| Frustum clipping | Implemented |
 | Sub-cell depth buffer | Implemented |
-| Lambert + ambient lighting | Implemented |
+| Lambert + ambient lighting | Implemented (surfaces are lit on both sides) |
 | Braille + half-block + quadrant encoders | Implemented |
 | Rotating cube example | Implemented |
-| Frame diff / dirty cells | Implemented (cube + corridor) |
-| Pluggable cell shaders (runtime) | Planned |
+| Frame diff / dirty cells | Implemented |
+| Terminal resize | Implemented (`TerminalSession::poll_quit` updates `cell_size`) |
+| Pluggable cell shaders (runtime) | Implemented (`Renderer::set_cell_shader`) |
 | Corridor showcase | Implemented |
+| OBJ / MTL loading | Implemented (`glyphray_asset::load_obj`; diffuse color only, no textures) |
+| glTF loading | Planned |
 | Doom WAD (`glyphray-wad`) | Research |
 
 ## Visual target
@@ -67,9 +71,12 @@ Requires a **truecolor** ANSI terminal and a **Rust 1.75+** toolchain.
 ```bash
 cargo run --example cube --release
 cargo run --example corridor --release
+cargo run --example obj_viewer --release -- --model examples/obj_viewer/house.obj
 ```
 
 Encoder and aspect: `--encoder half-block --cell-aspect 0.5`
+
+`--cell-aspect` is the width of a terminal cell divided by its height. If a cube looks too wide, raise it; if too narrow, lower it.
 
 Controls: **Q** or **Esc** to quit.
 
@@ -80,24 +87,25 @@ Controls: **Q** or **Esc** to quit.
 | `glyphray-core` | `TerminalCell`, colors, sub-cell resolution, `CellFragment` |
 | `glyphray-math` | Projection, view, terminal cell aspect |
 | `glyphray-scene` | Meshes, materials, lights, camera, scene list |
-| `glyphray-raster` | Triangle setup, sub-cell rasterization, depth buffer |
+| `glyphray-asset` | Model file loading (OBJ/MTL) into scene meshes and materials |
+| `glyphray-raster` | Frustum clipping, triangle setup, sub-cell rasterization, depth buffer |
 | `glyphray-glyph` | `GlyphEncoder` (Braille, half-block, quadrant) |
 | `glyphray-terminal` | `TerminalFrame`, crossterm session, ANSI output |
 | `glyphray` | `Renderer` facade |
 
 ## Roadmap (compressed)
 
-0. Foundation — workspace, CI, terminal backend  
-1. Basic 3D — cube, depth, lighting  
-2. Sub-cell Unicode — Braille, fg/bg  
-3. Glyph shader system  
-4. Terminal optimizations (diff, 30–60 FPS)  
-5. Scene showcase (corridor)  
-6. Asset loading (OBJ / glTF)  
-7. Advanced lighting  
-8. Doom WAD showcase (`glyphray-wad`, optional)  
-9. Experimental renderers (ray trace, SDF, …)  
-10. Optional `glyphray-game` layer  
+0. Foundation — workspace, CI, terminal backend
+1. Basic 3D — cube, depth, lighting
+2. Sub-cell Unicode — Braille, fg/bg
+3. Glyph shader system
+4. Terminal optimizations (diff, 30–60 FPS)
+5. Scene showcase (corridor)
+6. Asset loading (OBJ / glTF)
+7. Advanced lighting
+8. Doom WAD showcase (`glyphray-wad`, optional)
+9. Experimental renderers (ray trace, SDF, …)
+10. Optional `glyphray-game` layer
 
 ## Why Rust?
 

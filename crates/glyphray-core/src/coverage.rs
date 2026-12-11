@@ -58,3 +58,31 @@ impl SubCellCoverage {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mask_sets_and_clears_single_bits() {
+        let mut mask = SubCellMask::from_bits(0b1000_0001);
+        mask.set(2, true);
+        assert_eq!(mask.bits(), 0b1000_0101);
+        mask.set(2, true);
+        mask.set(0, false);
+        mask.set(1, false);
+        assert_eq!(mask.bits(), 0b1000_0100);
+        let set: Vec<u8> = (0..8).filter(|&i| mask.is_set(i)).collect();
+        assert_eq!(set, [2, 7]);
+    }
+
+    #[test]
+    fn coverage_counts_each_subcell_once() {
+        let mut coverage = SubCellCoverage::new(SubCellResolution::BRAILLE);
+        for (x, y) in [(0, 0), (1, 0), (0, 3), (1, 0)] {
+            coverage.set_lit(x, y);
+        }
+        assert_eq!(coverage.lit_count, 3);
+        assert_eq!(coverage.mask.bits(), 0b0100_0011);
+    }
+}

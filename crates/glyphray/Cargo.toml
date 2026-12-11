@@ -8,6 +8,7 @@ license.workspace = true
 
 [dependencies]
 glam.workspace = true
+glyphray-asset = { path = "../glyphray-asset" }
 glyphray-core = { path = "../glyphray-core" }
 glyphray-glyph = { path = "../glyphray-glyph" }
 glyphray-math = { path = "../glyphray-math" }
@@ -24,3 +25,7 @@ path = "../../examples/cube/main.rs"
 [[example]]
 name = "corridor"
 path = "../../examples/corridor/main.rs"
+
+[[example]]
+name = "obj_viewer"
+path = "../../examples/obj_viewer/main.rs"

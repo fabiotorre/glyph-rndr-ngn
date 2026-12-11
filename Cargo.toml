@@ -4,6 +4,7 @@ members = [
     "crates/glyphray-core",
     "crates/glyphray-math",
     "crates/glyphray-scene",
+    "crates/glyphray-asset",
     "crates/glyphray-raster",
     "crates/glyphray-glyph",
     "crates/glyphray-terminal",
@@ -25,6 +26,11 @@ crossterm = "0.28"
 thiserror = "2"
 tracing = "0.1"
 clap = { version = "4", features = ["derive"] }
+
+# Rendering is slow without any optimization, which also made the tests slow. Checks for overflow
+# and debug assertions stay on.
+[profile.dev]
+opt-level = 1
 
 [profile.release]
 lto = "thin"
