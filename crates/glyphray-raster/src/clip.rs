@@ -5,6 +5,7 @@ use glam::{Vec3, Vec4};
 pub struct ClipVertex {
     pub position: Vec4,
     pub normal: Vec3,
+    pub world_position: Vec3,
 }
 
 impl ClipVertex {
@@ -12,6 +13,7 @@ impl ClipVertex {
         Self {
             position: self.position.lerp(other.position, t),
             normal: self.normal.lerp(other.normal, t),
+            world_position: self.world_position.lerp(other.world_position, t),
         }
     }
 }
@@ -68,6 +70,7 @@ mod tests {
         positions.map(|p| ClipVertex {
             position: Vec4::from_array(p),
             normal: Vec3::Z,
+            world_position: Vec3::ZERO,
         })
     }
 

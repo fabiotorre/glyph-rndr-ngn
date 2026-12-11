@@ -102,7 +102,7 @@ Controls: **Q** or **Esc** to quit.
 4. Terminal optimizations (diff, 30–60 FPS)
 5. Scene showcase (corridor)
 6. Asset loading (OBJ / glTF)
-7. Advanced lighting
+7. Advanced lighting — Blinn–Phong specular: done (point/spot lights, shadows, PBR still open)
 8. Doom WAD showcase (`glyphray-wad`, optional)
 9. Experimental renderers (ray trace, SDF, …)
 10. Optional `glyphray-game` layer

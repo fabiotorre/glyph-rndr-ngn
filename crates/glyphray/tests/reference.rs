@@ -160,6 +160,12 @@ fn random_scene(seed: u32, flat: bool) -> Scene {
                 base_color: random.color(),
                 ambient: if flat { 1.0 } else { random.range(0.0, 0.5) },
                 diffuse: if flat { 0.0 } else { random.range(0.3, 1.0) },
+                // `flat` objects must show a single color regardless of the light to satisfy
+                // `displayed_cells_match_reference`'s "at most two colors per cell" check, and a
+                // view-dependent specular term would break that; everything else gets one, so the
+                // reference's independent Blinn-Phong math (below) is exercised too.
+                specular: if flat { 0.0 } else { random.range(0.0, 1.0) },
+                shininess: random.range(1.0, 160.0),
             },
         });
     }
@@ -269,13 +275,32 @@ impl Reference {
             };
         };
         let (material, light) = (&self.scene.objects[object].material, &self.scene.light);
-        let lambert = normal.dot(-light.direction.as_dvec3().normalize()).max(0.0);
-        let brightness = f64::from(material.ambient)
-            + f64::from(material.diffuse) * f64::from(light.intensity) * lambert;
+        let l = (-light.direction.as_dvec3()).normalize();
+        let lambert = normal.dot(l).max(0.0);
+        let diffuse = f64::from(material.diffuse) * f64::from(light.intensity) * lambert;
+        let lit = f64::from(material.ambient) + diffuse;
+
+        // Blinn-Phong half vector, mirroring `glyphray_scene::LightingModel::shade` exactly: the
+        // view direction is from the hit point (origin + nearest * ray) toward the camera.
+        let view = (-ray * nearest).normalize_or_zero();
+        let h = (l + view).normalize_or_zero();
+        let ndoth = normal.dot(h).max(0.0);
+        let specular = if lambert > 0.0 {
+            ndoth.powf(f64::from(material.shininess))
+                * f64::from(material.specular)
+                * f64::from(light.intensity)
+        } else {
+            0.0
+        };
+
         let (base, tint) = (channels(material.base_color), channels(light.color));
+        let scale = |c: f64| (c / 255.0 * lit).clamp(0.0, 1.0);
         Hit {
             depth: Some(far * (nearest - near) / (nearest * (far - near))),
-            color: [0, 1, 2].map(|i| (base[i] / 255.0 * brightness).min(1.0) * tint[i]),
+            color: [0, 1, 2].map(|i| {
+                (scale(base[i]) * tint[i] / 255.0 + specular * tint[i] / 255.0).clamp(0.0, 1.0)
+                    * 255.0
+            }),
         }
     }
 

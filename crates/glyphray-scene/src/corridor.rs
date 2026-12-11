@@ -24,6 +24,8 @@ pub fn corridor_scene() -> Scene {
         base_color: Rgb::new(30, 45, 90),
         ambient: 0.2,
         diffuse: 0.7,
+        specular: 0.08,
+        shininess: 24.0,
     };
     let floor = Material {
         base_color: Rgb::new(40, 55, 80),
@@ -37,10 +39,13 @@ pub fn corridor_scene() -> Scene {
         base_color: Rgb::new(160, 90, 40),
         ..Default::default()
     };
+    // The brightest accent in the scene, so it also gets the strongest, tightest highlight.
     let door_glow = Material {
         base_color: Rgb::new(255, 120, 40),
         ambient: 0.6,
         diffuse: 0.6,
+        specular: 0.25,
+        shininess: 48.0,
     };
 
     let len = 8.0f32;

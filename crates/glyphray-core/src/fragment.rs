@@ -25,6 +25,7 @@ pub struct CellFragment {
 pub struct LightingSample {
     pub ambient: f32,
     pub diffuse: f32,
+    pub specular: f32,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

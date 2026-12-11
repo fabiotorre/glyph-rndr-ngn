@@ -34,6 +34,11 @@ struct ScreenVertex {
     /// World-space normal divided by clip-space `w`. Unlike the normal itself, this varies linearly
     /// across the screen; the scale drops out when the interpolated normal is normalized.
     normal_over_w: Vec3,
+    /// World-space position divided by clip-space `w`, varying linearly across the screen like
+    /// `normal_over_w`. Unlike a normal, a position's scale matters, so `inv_w` below is needed to
+    /// recover it after interpolation.
+    world_position_over_w: Vec3,
+    inv_w: f32,
 }
 
 impl Rasterizer {
@@ -79,6 +84,7 @@ impl Rasterizer {
             let mut triangle = vertices.map(|vertex| ClipVertex {
                 position: mvp * vertex.position.extend(1.0),
                 normal: (normal_matrix * vertex.normal).normalize_or_zero(),
+                world_position: model.transform_point3(vertex.position),
             });
 
             // Surfaces have two sides. Seen from behind, they are lit with reversed normals. This
@@ -103,6 +109,8 @@ impl Rasterizer {
                         screen: ndc_to_screen(ndc.x, ndc.y, width, height).into(),
                         depth: ndc.z,
                         normal_over_w: v.normal * inv_w,
+                        world_position_over_w: v.world_position * inv_w,
+                        inv_w,
                     }
                 })
                 .collect();
@@ -187,7 +195,16 @@ impl Rasterizer {
                         let normal =
                             interpolate_vec3(w, a.normal_over_w, b.normal_over_w, c.normal_over_w)
                                 .normalize_or_zero();
-                        let (color, _) = lighting.shade(&object.material, normal, &scene.light);
+                        let inv_w = interpolate_depth(w, a.inv_w, b.inv_w, c.inv_w);
+                        let world_position = interpolate_vec3(
+                            w,
+                            a.world_position_over_w,
+                            b.world_position_over_w,
+                            c.world_position_over_w,
+                        ) / inv_w;
+                        let view = scene.camera.position - world_position;
+                        let (color, _) =
+                            lighting.shade(&object.material, normal, &scene.light, view);
                         changed |= cell.try_set_subcell(sub_idx, depth, color);
                     }
                 }
@@ -209,7 +226,9 @@ impl Rasterizer {
 mod tests {
     use super::*;
     use glyphray_core::{CellSample, Rgb};
-    use glyphray_scene::{cube_face_quad, Camera, Material, Mesh, Transform, Vertex};
+    use glyphray_scene::{
+        cube_face_quad, Camera, DirectionalLight, Material, Mesh, Transform, Vertex,
+    };
 
     const WIDTH: usize = 80;
     const HEIGHT: usize = 40;
@@ -226,6 +245,7 @@ mod tests {
                 base_color: Rgb::new(255, 255, 255),
                 ambient: 0.0,
                 diffuse: 1.0,
+                ..Default::default()
             },
         });
         let rasterizer = Rasterizer::default();
@@ -360,6 +380,63 @@ mod tests {
                 assert_eq!(cell.color.r, expected, "{normal} {indices:?} from {height}");
             }
         }
+    }
+
+    /// The specular highlight on a face tracks the camera's actual position, as Blinn–Phong
+    /// predicts: it peaks when the camera sits on the light's mirror-reflection direction, and
+    /// fades when the camera moves away from it at the same distance. A view vector that ignored
+    /// the per-sub-cell world position (for example a stray `Vec3::ZERO`, which `shade` turns back
+    /// into the light direction itself) would shine exactly as bright from either camera, since it
+    /// would never see where the camera actually is.
+    #[test]
+    fn specular_highlight_tracks_the_true_view_direction() {
+        // Quad faces +Z, centered at (0, 0, 0.5) (see `cube_face_quad`). Lit from an oblique
+        // direction so the mirror-reflection direction isn't simply +Z either.
+        let light = DirectionalLight {
+            direction: Vec3::new(-0.6, 0.0, -0.8),
+            color: Rgb::new(255, 255, 255),
+            intensity: 1.0,
+        };
+        let material = Material {
+            base_color: Rgb::new(40, 40, 40),
+            ambient: 0.05,
+            diffuse: 0.2,
+            specular: 0.9,
+            shininess: 64.0,
+        };
+        let target = Vec3::new(0.0, 0.0, 0.5);
+
+        let render_from = |position: Vec3| {
+            let mut scene = Scene::new();
+            scene.camera = Camera {
+                position,
+                target,
+                ..Default::default()
+            };
+            scene.light = light;
+            scene.push_object(SceneObject {
+                mesh: cube_face_quad(Vec3::Z),
+                transform: Transform::default(),
+                material,
+            });
+            let rasterizer = Rasterizer::default();
+            let resolution = rasterizer.config.sub_resolution;
+            let mut buffer = CellRenderBuffer::new(WIDTH, HEIGHT, resolution, Rgb::BLACK);
+            rasterizer.render_scene(&scene, WIDTH, HEIGHT, &mut buffer);
+            buffer.cell(WIDTH / 2, HEIGHT / 2).unwrap().color
+        };
+
+        // `light`'s direction mirrored off the +Z normal: the camera position where Blinn–Phong
+        // predicts a dead-on highlight (H aligns exactly with N).
+        let mirror_direction = Vec3::new(-0.6, 0.0, 0.8);
+        let mirror_aligned = render_from(target + mirror_direction * 3.0);
+        // Same distance from the face, but straight off it instead of along the mirror direction.
+        let off_axis = render_from(target + Vec3::Z * 3.0);
+
+        assert!(
+            mirror_aligned.luminance() > off_axis.luminance(),
+            "{mirror_aligned} vs {off_axis}"
+        );
     }
 
     #[test]

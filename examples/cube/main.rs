@@ -25,29 +25,44 @@ struct Args {
 }
 
 fn face_materials() -> [Material; 6] {
+    // A touch of specular on every face, so the rotating cube shows moving highlights.
+    let specular = 0.35;
+    let shininess = 48.0;
     [
         Material {
             base_color: Rgb::new(220, 80, 80),
+            specular,
+            shininess,
             ..Default::default()
         },
         Material {
             base_color: Rgb::new(80, 200, 120),
+            specular,
+            shininess,
             ..Default::default()
         },
         Material {
             base_color: Rgb::new(90, 140, 240),
+            specular,
+            shininess,
             ..Default::default()
         },
         Material {
             base_color: Rgb::new(240, 200, 90),
+            specular,
+            shininess,
             ..Default::default()
         },
         Material {
             base_color: Rgb::new(200, 100, 220),
+            specular,
+            shininess,
             ..Default::default()
         },
         Material {
             base_color: Rgb::new(100, 220, 220),
+            specular,
+            shininess,
             ..Default::default()
         },
     ]
