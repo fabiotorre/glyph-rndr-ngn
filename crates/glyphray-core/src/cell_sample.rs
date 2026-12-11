@@ -5,7 +5,9 @@ use crate::Rgb;
 pub struct CellSample {
     pub depth: f32,
     pub color: Rgb,
+    /// Dimmed surface color, for glyphs that leave gaps in a fully covered cell.
     pub background: Rgb,
+    /// Surface color, or the clear color where nothing was hit.
     pub sub_colors: Vec<Rgb>,
     pub sub_depth: Vec<f32>,
     pub sub_hit: Vec<bool>,
@@ -21,6 +23,16 @@ impl CellSample {
             sub_depth: vec![clear_depth; sub_count],
             sub_hit: vec![false; sub_count],
         }
+    }
+
+    /// Back to the state after [`Self::new`], keeping the allocations.
+    pub fn reset(&mut self, clear_depth: f32, clear_color: Rgb) {
+        self.depth = clear_depth;
+        self.color = clear_color;
+        self.background = clear_color;
+        self.sub_colors.fill(clear_color);
+        self.sub_depth.fill(clear_depth);
+        self.sub_hit.fill(false);
     }
 
     /// Depth test at a sub-cell index; returns whether `depth` won.

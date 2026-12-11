@@ -1,0 +1,72 @@
+# Small house: pentagon gables, a concave front wall around the doorway, quads elsewhere.
+# No normals, so they are computed (flat).
+mtllib house.mtl
+
+o house
+# Front outline, counter-clockwise from the bottom left
+v -1.0 0.0 1.2
+v -0.3 0.0 1.2
+v -0.3 0.9 1.2
+v 0.3 0.9 1.2
+v 0.3 0.0 1.2
+v 1.0 0.0 1.2
+v 1.0 1.2 1.2
+v 0.0 2.0 1.2
+v -1.0 1.2 1.2
+# Back
+v -1.0 0.0 -1.2
+v 1.0 0.0 -1.2
+v 1.0 1.2 -1.2
+v 0.0 2.0 -1.2
+v -1.0 1.2 -1.2
+
+# Door, set back into the doorway
+v -0.3 0.0 1.1
+v 0.3 0.0 1.1
+v 0.3 0.9 1.1
+v -0.3 0.9 1.1
+
+usemtl door
+f 15 16 17 18
+
+usemtl walls
+f 1 2 3 4 5 6 7 8 9
+f 11 10 14 13 12
+f 6 11 12 7
+f 10 1 9 14
+# Floor, leaving out the doorway
+f 10 11 6 5 16 15 2 1
+# Top of the walls, below the roof slabs
+f 9 8 13 14
+f 8 7 12 13
+# Sides and top of the doorway
+f 2 15 18 3
+f 16 5 4 17
+f 3 18 17 4
+
+# Roof slabs, overhanging the walls
+v -1.25 1.05 1.4
+v 0.0 2.05 1.4
+v 1.25 1.05 1.4
+v -1.25 1.05 -1.4
+v 0.0 2.05 -1.4
+v 1.25 1.05 -1.4
+usemtl roof
+f 21 24 23 20
+f 20 23 22 19
+
+o chimney
+v 0.4 1.4 -0.3
+v 0.8 1.4 -0.3
+v 0.8 1.4 -0.7
+v 0.4 1.4 -0.7
+v 0.4 2.3 -0.3
+v 0.8 2.3 -0.3
+v 0.8 2.3 -0.7
+v 0.4 2.3 -0.7
+usemtl chimney
+f -8 -7 -3 -4
+f -7 -6 -2 -3
+f -6 -5 -1 -2
+f -5 -8 -4 -1
+f -4 -3 -2 -1

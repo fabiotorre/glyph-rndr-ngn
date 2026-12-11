@@ -1,35 +1,8 @@
 use glam::Vec3;
 use glyphray_core::Rgb;
 
-use crate::{
-    cube_mesh, Camera, DirectionalLight, Material, Mesh, Scene, SceneObject, Transform, Vertex,
-};
-
-fn axis_quad(a0: Vec3, a1: Vec3, a2: Vec3, a3: Vec3, normal: Vec3) -> Mesh {
-    let vertices = vec![
-        Vertex {
-            position: a0,
-            normal,
-            uv: glam::Vec2::ZERO,
-        },
-        Vertex {
-            position: a1,
-            normal,
-            uv: glam::Vec2::ZERO,
-        },
-        Vertex {
-            position: a2,
-            normal,
-            uv: glam::Vec2::ZERO,
-        },
-        Vertex {
-            position: a3,
-            normal,
-            uv: glam::Vec2::ZERO,
-        },
-    ];
-    Mesh::new(vertices, vec![0, 1, 2, 0, 2, 3])
-}
+use crate::mesh::quad;
+use crate::{cube_mesh, Camera, DirectionalLight, Material, Scene, SceneObject, Transform};
 
 /// Sci-fi corridor: floor, ceiling, walls, crate, emissive door frame.
 pub fn corridor_scene() -> Scene {
@@ -76,11 +49,13 @@ pub fn corridor_scene() -> Scene {
 
     // Floor
     scene.push_object(SceneObject {
-        mesh: axis_quad(
-            Vec3::new(-half_w, 0.0, 2.0),
-            Vec3::new(half_w, 0.0, 2.0),
-            Vec3::new(half_w, 0.0, -len),
-            Vec3::new(-half_w, 0.0, -len),
+        mesh: quad(
+            [
+                Vec3::new(-half_w, 0.0, 2.0),
+                Vec3::new(half_w, 0.0, 2.0),
+                Vec3::new(half_w, 0.0, -len),
+                Vec3::new(-half_w, 0.0, -len),
+            ],
             Vec3::Y,
         ),
         transform: Transform::default(),
@@ -89,11 +64,13 @@ pub fn corridor_scene() -> Scene {
 
     // Ceiling
     scene.push_object(SceneObject {
-        mesh: axis_quad(
-            Vec3::new(-half_w, h, 2.0),
-            Vec3::new(half_w, h, 2.0),
-            Vec3::new(half_w, h, -len),
-            Vec3::new(-half_w, h, -len),
+        mesh: quad(
+            [
+                Vec3::new(-half_w, h, -len),
+                Vec3::new(half_w, h, -len),
+                Vec3::new(half_w, h, 2.0),
+                Vec3::new(-half_w, h, 2.0),
+            ],
             Vec3::NEG_Y,
         ),
         transform: Transform::default(),
@@ -102,11 +79,13 @@ pub fn corridor_scene() -> Scene {
 
     // Left wall
     scene.push_object(SceneObject {
-        mesh: axis_quad(
-            Vec3::new(-half_w, 0.0, 2.0),
-            Vec3::new(-half_w, h, 2.0),
-            Vec3::new(-half_w, h, -len),
-            Vec3::new(-half_w, 0.0, -len),
+        mesh: quad(
+            [
+                Vec3::new(-half_w, 0.0, -len),
+                Vec3::new(-half_w, h, -len),
+                Vec3::new(-half_w, h, 2.0),
+                Vec3::new(-half_w, 0.0, 2.0),
+            ],
             Vec3::X,
         ),
         transform: Transform::default(),
@@ -115,11 +94,13 @@ pub fn corridor_scene() -> Scene {
 
     // Right wall
     scene.push_object(SceneObject {
-        mesh: axis_quad(
-            Vec3::new(half_w, 0.0, 2.0),
-            Vec3::new(half_w, h, 2.0),
-            Vec3::new(half_w, h, -len),
-            Vec3::new(half_w, 0.0, -len),
+        mesh: quad(
+            [
+                Vec3::new(half_w, 0.0, 2.0),
+                Vec3::new(half_w, h, 2.0),
+                Vec3::new(half_w, h, -len),
+                Vec3::new(half_w, 0.0, -len),
+            ],
             Vec3::NEG_X,
         ),
         transform: Transform::default(),
@@ -130,7 +111,7 @@ pub fn corridor_scene() -> Scene {
     scene.push_object(SceneObject {
         mesh: cube_mesh(),
         transform: Transform {
-            translation: Vec3::new(-0.5, 0.25, -1.0),
+            translation: Vec3::new(-0.5, 0.175, -1.0),
             scale: Vec3::splat(0.35),
             ..Default::default()
         },
@@ -139,11 +120,13 @@ pub fn corridor_scene() -> Scene {
 
     // Door glow quad at far end
     scene.push_object(SceneObject {
-        mesh: axis_quad(
-            Vec3::new(-0.4, 0.1, -len + 0.01),
-            Vec3::new(0.4, 0.1, -len + 0.01),
-            Vec3::new(0.4, 0.9, -len + 0.01),
-            Vec3::new(-0.4, 0.9, -len + 0.01),
+        mesh: quad(
+            [
+                Vec3::new(-0.4, 0.1, -len + 0.01),
+                Vec3::new(0.4, 0.1, -len + 0.01),
+                Vec3::new(0.4, 0.9, -len + 0.01),
+                Vec3::new(-0.4, 0.9, -len + 0.01),
+            ],
             Vec3::Z,
         ),
         transform: Transform::default(),
@@ -161,5 +144,52 @@ mod tests {
     fn corridor_has_geometry() {
         let scene = corridor_scene();
         assert!(scene.objects.len() >= 6);
+    }
+
+    #[test]
+    fn surfaces_have_their_own_colors() {
+        let scene = corridor_scene();
+        let default = Material::default().base_color;
+        // The two side walls share a material.
+        let mut colors: Vec<_> = scene
+            .objects
+            .iter()
+            .map(|o| o.material.base_color.to_string())
+            .collect();
+        assert!(!colors.contains(&default.to_string()));
+        colors.sort();
+        colors.dedup();
+        assert_eq!(colors.len(), scene.objects.len() - 1);
+    }
+
+    #[test]
+    fn uvs_cover_each_surface() {
+        for object in &corridor_scene().objects {
+            object.mesh.assert_quad_uvs();
+        }
+    }
+
+    #[test]
+    fn everything_is_inside_and_the_crate_stands_on_the_floor() {
+        let mut crate_bottom = f32::INFINITY;
+        for object in &corridor_scene().objects {
+            let matrix = object.transform.matrix();
+            for vertex in &object.mesh.vertices {
+                let p = matrix.transform_point3(vertex.position);
+                assert!((-8.0..=2.0).contains(&p.z), "{p}");
+                assert!(p.x.abs() <= 1.2 && (-1e-6..=1.2).contains(&p.y), "{p}");
+                if object.mesh.vertices.len() == 24 {
+                    crate_bottom = crate_bottom.min(p.y);
+                }
+            }
+        }
+        assert!(crate_bottom.abs() < 1e-6);
+    }
+
+    #[test]
+    fn winding_matches_normals() {
+        for (i, object) in corridor_scene().objects.iter().enumerate() {
+            assert!(object.mesh.winding_matches_normals(), "object {i}");
+        }
     }
 }

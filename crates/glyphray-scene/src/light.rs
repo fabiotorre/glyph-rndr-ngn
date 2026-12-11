@@ -33,8 +33,8 @@ impl LightingModel {
         normal: Vec3,
         light: &DirectionalLight,
     ) -> (Rgb, LightingSample) {
-        let n = normal.normalize();
-        let l = (-light.direction).normalize();
+        let n = normal.normalize_or_zero();
+        let l = (-light.direction).normalize_or_zero();
         let ndotl = n.dot(l).max(0.0);
 
         let ambient = material.ambient;
@@ -50,5 +50,47 @@ impl LightingModel {
 
         let sample = LightingSample { ambient, diffuse };
         (color, sample)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn shade(normal: Vec3, light: &DirectionalLight) -> Rgb {
+        let material = Material {
+            base_color: Rgb::new(200, 100, 0),
+            ambient: 0.25,
+            diffuse: 0.5,
+        };
+        LightingModel.shade(&material, normal, light).0
+    }
+
+    #[test]
+    fn ambient_plus_lambert() {
+        let light = DirectionalLight {
+            direction: Vec3::new(0.0, -3.0, 0.0),
+            color: Rgb::new(255, 255, 255),
+            intensity: 1.0,
+        };
+        assert_eq!(shade(Vec3::Y * 2.0, &light), Rgb::new(150, 75, 0));
+        // 60 degrees off the light, so half the diffuse part.
+        let slanted = Vec3::new(3f32.sqrt(), 1.0, 0.0);
+        assert_eq!(shade(slanted, &light), Rgb::new(100, 50, 0));
+        // Facing away, or without a direction: ambient only.
+        for normal in [Vec3::X, Vec3::NEG_Y, Vec3::ZERO] {
+            assert_eq!(shade(normal, &light), Rgb::new(50, 25, 0), "{normal}");
+        }
+    }
+
+    #[test]
+    fn light_color_and_intensity() {
+        let light = DirectionalLight {
+            direction: Vec3::NEG_Y,
+            color: Rgb::new(51, 255, 255),
+            intensity: 2.0,
+        };
+        // Brightness 0.25 + 0.5 * 2, limited to full intensity per channel before tinting.
+        assert_eq!(shade(Vec3::Y, &light), Rgb::new(50, 125, 0));
     }
 }

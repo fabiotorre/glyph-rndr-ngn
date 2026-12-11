@@ -12,7 +12,7 @@ use glyphray_core::Rgb;
 #[path = "../shared.rs"]
 mod shared;
 
-use shared::{render_config, EncoderArg};
+use shared::{fit_to_terminal, parse_cell_aspect, render_config, EncoderArg};
 
 #[derive(Parser)]
 #[command(name = "glyph-rndr-ngn-cube", about = "Rotating colored cube demo")]
@@ -20,7 +20,7 @@ struct Args {
     #[arg(long, value_enum, default_value_t = EncoderArg::Braille)]
     encoder: EncoderArg,
     /// Cell width vs height (typical terminal ~0.5).
-    #[arg(long, default_value_t = 0.5)]
+    #[arg(long, default_value_t = 0.5, value_parser = parse_cell_aspect)]
     cell_aspect: f32,
 }
 
@@ -89,6 +89,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (width, height) = session.cell_size();
 
     let config = render_config(args.encoder, args.cell_aspect);
+    let cell_aspect = config.cell_aspect;
     let mut renderer = Renderer::new(width, height, config);
     let mut backend = TerminalBackend::new();
     let mut frame = TerminalFrame::new(width, height, Rgb::new(12, 14, 28));
@@ -100,6 +101,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if session.poll_quit()? {
             break;
         }
+        fit_to_terminal(&session, &mut renderer, &mut frame);
+        // Somewhat larger than the cube, to leave a margin.
+        scene
+            .camera
+            .fit_sphere(1.2, frame.width, frame.height, cell_aspect);
 
         let t = start.elapsed().as_secs_f32();
         let rot = Quat::from_rotation_y(t * 0.8) * Quat::from_rotation_x(t * 0.35);

@@ -3,6 +3,7 @@
 mod renderer;
 mod shader;
 
+pub use glyphray_asset as asset;
 pub use glyphray_core as core;
 pub use glyphray_glyph as glyph;
 pub use glyphray_math as math;

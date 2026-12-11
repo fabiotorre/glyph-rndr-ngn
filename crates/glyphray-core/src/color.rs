@@ -49,3 +49,28 @@ impl fmt::Display for Rgb {
         write!(f, "rgb({}, {}, {})", self.r, self.g, self.b)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn luminance_weighs_channels() {
+        let luminance = |r, g, b| Rgb::new(r, g, b).luminance();
+        assert!((luminance(255, 255, 255) - 1.0).abs() < 1e-6);
+        assert!((luminance(255, 0, 0) - 0.2126).abs() < 1e-6);
+        assert!((luminance(0, 255, 0) - 0.7152).abs() < 1e-6);
+        assert!((luminance(0, 0, 255) - 0.0722).abs() < 1e-6);
+        assert_eq!(luminance(0, 0, 0), 0.0);
+    }
+
+    #[test]
+    fn conversions() {
+        assert_eq!(Rgb::from_unit(0.0, 0.5, 2.0), Rgb::new(0, 128, 255));
+        assert_eq!(Rgb::from_linear_u8(1, 2, 3), Rgb::new(1, 2, 3));
+        assert_eq!(Rgb::new(1, 2, 3).to_string(), "rgb(1, 2, 3)");
+        let (a, b) = (Rgb::new(0, 100, 200), Rgb::new(100, 0, 200));
+        assert_eq!(a.lerp(b, 0.25), Rgb::new(25, 75, 200));
+        assert_eq!(a.lerp(b, 7.0), b);
+    }
+}

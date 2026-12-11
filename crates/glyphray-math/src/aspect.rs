@@ -21,8 +21,8 @@ impl CellAspectRatio {
         Self { width, height }
     }
 
-    /// Factor applied to horizontal NDC so circles stay round in terminal space.
-    pub fn horizontal_scale(self) -> f32 {
+    /// Cell width divided by cell height.
+    pub fn ratio(self) -> f32 {
         self.width / self.height
     }
 }

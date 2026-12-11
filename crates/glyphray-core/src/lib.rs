@@ -30,3 +30,13 @@ impl CellIndex {
         self.y * width + self.x
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cell_index_is_row_major() {
+        assert_eq!(CellIndex { x: 3, y: 2 }.to_linear(10), 23);
+    }
+}

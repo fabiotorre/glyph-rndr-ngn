@@ -1,0 +1,11 @@
+newmtl walls
+Kd 0.90 0.80 0.60
+
+newmtl roof
+Kd 0.80 0.25 0.20
+
+newmtl door
+Kd 0.25 0.45 0.80
+
+newmtl chimney
+Kd 0.55 0.55 0.60

@@ -1,4 +1,5 @@
 pub mod buffer;
+mod clip;
 mod rasterizer;
 mod triangle;
 
